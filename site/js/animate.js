@@ -11,7 +11,7 @@ import {
   $, esc, ICON, store, flames, cardHtml, delegateCardClicks, openDraw, openGoldenRules, goldenRulesHtml,
   setupTheme, toast, copyText, chime, soundOn, setSound, formatDate, todayIso,
 } from './shared.js?v=__VERSION__';
-import { boardHtml, factsHtml } from './fiche.js?v=__VERSION__';
+import { boardHtml, factsHtml, videoHtml } from './fiche.js?v=__VERSION__';
 
 const params = new URLSearchParams(location.search);
 const w = WORKSHOP[params.get('atelier')] ?? WORKSHOPS[0];
@@ -144,7 +144,7 @@ function renderCards() {
     ${state.drawn.length ? `<p class="hint">Cartes piochées pendant la séance : ${state.drawn.map((id) => esc(CARD[id].name)).join(', ')}.</p>` : ''}`;
   $('#panel-questions').innerHTML = `<ul class="questions" style="font-size:19px">${w.questions.map((q) => `<li>${esc(q)}</li>`).join('')}</ul>
     <div class="outcome"><div class="result"><b>Résultat attendu</b>${esc(w.result)}</div><div class="caution"><b>Point de vigilance</b>${esc(w.caution)}</div></div>`;
-  $('#panel-fiche').innerHTML = `<dl class="workshop" style="gap:12px">
+  $('#panel-fiche').innerHTML = `${videoHtml(w)}<dl class="workshop" style="gap:12px">
       <div><dt>Objectifs</dt><dd>${esc(w.objectives)}</dd></div>
       <div><dt>Matériel et préparation</dt><dd>${esc(w.material)}</dd></div>
       <div><dt>Variantes</dt><dd>${esc(w.variants)}</dd></div>

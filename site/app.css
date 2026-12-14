@@ -558,3 +558,9 @@ body.participant .theme-toggle { margin-left: auto; }
   .hero-fan .fcard:nth-child(4) { translate: 0% -44%; }
 }
 @media (max-width: 900px) { .animate .side { order: 2; } }
+
+/* Vidéo de présentation d'un atelier */
+.workshop-video { margin: 0; display: grid; gap: 6px; max-width: 760px; }
+.workshop-video video { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 14px; background: #1B161C; box-shadow: var(--shadow); }
+.workshop-video figcaption { font-size: 13px; color: var(--muted); }
+@media print { .workshop-video { display: none; } }

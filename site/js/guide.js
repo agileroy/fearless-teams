@@ -3,7 +3,7 @@
 import { WORKSHOPS, WORKSHOP, JOURNEY } from './workshops.js?v=__VERSION__';
 import { stepDuration, workshopCards } from './core.js?v=__VERSION__';
 import { $, esc, ICON, cardHtml, goldenRulesHtml, delegateCardClicks, setupTheme } from './shared.js?v=__VERSION__';
-import { boardHtml, factsHtml } from './fiche.js?v=__VERSION__';
+import { boardHtml, factsHtml, videoHtml } from './fiche.js?v=__VERSION__';
 
 function ficheHtml(w, i) {
   const cards = workshopCards(w);
@@ -22,6 +22,7 @@ function ficheHtml(w, i) {
       <a class="btn btn-primary" href="animer.html?atelier=${w.id}">${ICON.play} Animer cet atelier</a>
       ${w.team ? `<a class="btn btn-quiet" href="equipe.html">${ICON.map} Séance d'équipe en direct</a>` : ''}
     </div>
+    ${videoHtml(w)}
     <div class="workshop-cols">
       <dl>
         <div><dt>Objectifs</dt><dd>${esc(w.objectives)}</dd></div>

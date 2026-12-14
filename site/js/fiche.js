@@ -48,3 +48,17 @@ export function factsHtml(w) {
     ${w.families.map(famChip).join(' ')}
   </div>`;
 }
+
+/** Vidéo de présentation de l'atelier, s'il en a une (sous-titres activables, chargée seulement au lancement). */
+export function videoHtml(w) {
+  if (!w.video) return '';
+  const v = w.video.id;
+  return `<figure class="workshop-video">
+    <video controls preload="none" playsinline poster="video/${v}.jpg" width="1280" height="720">
+      <source src="video/${v}.mp4" type="video/mp4">
+      <track kind="captions" src="video/${v}.vtt" srclang="fr" label="Français">
+      <a href="video/${v}.mp4">Télécharger la vidéo de présentation</a>
+    </video>
+    <figcaption>${esc(w.name)} en ${esc(w.video.duration)} · voix de synthèse · sous-titres disponibles</figcaption>
+  </figure>`;
+}

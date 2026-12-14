@@ -49,3 +49,11 @@ test('dix ateliers cohérents', () => {
   assert.deepEqual(ZONES.map((z) => z.id), ['f', 'p', 'd', 'e']);
   for (const [, id] of JOURNEY) assert.ok(WORKSHOP[id], id);
 });
+
+test('les vidéos de présentation ont leur fichier, leur aperçu et leurs sous-titres', () => {
+  const withVideo = WORKSHOPS.filter((w) => w.video);
+  assert.ok(withVideo.length >= 1);
+  for (const w of withVideo) {
+    for (const ext of ['mp4', 'jpg', 'vtt']) assert.ok(existsSync(asset(`video/${w.video.id}.${ext}`)), `${w.id} .${ext}`);
+  }
+});

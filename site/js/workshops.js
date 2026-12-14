@@ -4,6 +4,7 @@
 // steps[].min / steps[].max : timebox en minutes (le minuteur part sur max) ; null quand l'étape n'a pas de durée fixe.
 // steps[].draw : l'étape propose de piocher (true : dans les cartes de l'atelier ; objet : familles et niveaux de la pioche).
 // steps[].rules : l'étape rappelle les règles d'or ; steps[].scenario : tirage d'un scénario (Safety Simulator).
+// video : vidéo de présentation en motion design (video/<id>.mp4, image d'aperçu .jpg, sous-titres .vtt).
 // cards : les cartes proposées pour l'atelier. `ids` : cartes recommandées par le guide (mises en avant) ;
 // `families` et `levels` : la sélection de départ du jeu de cartes de l'atelier.
 
@@ -20,6 +21,7 @@ export const WORKSHOPS = [
     intensity: '1 à 3',
     families: ALL,
     illustration: 'meteo-interieure',
+    video: { id: 'fearless-minute', duration: '1 min' },
     objectives: 'Installer un rituel simple et régulier, créer des occasions de s\'exprimer et entretenir les comportements favorables à la sécurité psychologique.',
     material: 'Sélectionner quelques cartes adaptées au contexte. Intégrer le rituel à une réunion, une rétrospective, un atelier ou un séminaire.',
     script: 'Aujourd\'hui, nous allons prendre quelques minutes pour mieux nous connaître ou renforcer un comportement collectif. Une carte, quelques échanges, aucune obligation de répondre.',
