@@ -1,0 +1,82 @@
+name: Tests et publication
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm test
+
+  rules:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      # La base est partagée avec Moving Motivators et Managers Fears, et ses règles se publient d'un seul bloc :
+      # on y ajoute leurs branches, lues dans leurs dépôts, pour ne pas les effacer. Si l'une est illisible, on ne publie rien.
+      - name: Publier les règles de la Realtime Database (avec celles de Moving Motivators et Managers Fears)
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          set -euo pipefail
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "::warning::Secret FIREBASE_SERVICE_ACCOUNT absent : règles non publiées ici (elles le sont aussi par Moving Motivators et Managers Fears, qui lisent ce dépôt)."
+            exit 0
+          fi
+          curl -fsSL https://raw.githubusercontent.com/agileroy/moving-motivators/main/database.rules.json -o "$RUNNER_TEMP/mm.rules.json"
+          curl -fsSL https://raw.githubusercontent.com/agileroy/manager-fears/main/database.rules.json -o "$RUNNER_TEMP/mf.rules.json"
+          node scripts/merge-rules.mjs database.rules.json "$RUNNER_TEMP/mm.rules.json" "$RUNNER_TEMP/mf.rules.json" > "$RUNNER_TEMP/merged.rules.json"
+          cp "$RUNNER_TEMP/merged.rules.json" database.rules.json
+          grep -q '"movingMotivators"' database.rules.json
+          grep -q '"managerFears"' database.rules.json
+          grep -q '"fearlessTeams"' database.rules.json
+          key="$RUNNER_TEMP/firebase-sa.json"
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$key"
+          node -e 'const k=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));console.log("Compte de service :",k.client_email,"· projet :",k.project_id,"· type :",k.type)' "$key" || echo "::error::Le secret FIREBASE_SERVICE_ACCOUNT n'est pas un JSON valide."
+          GOOGLE_APPLICATION_CREDENTIALS="$key" npx --yes firebase-tools@15 deploy --only database --non-interactive
+          rm -f "$key"
+
+  build:
+    needs: [test, rules]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Versionner les fichiers (évite les styles et scripts en cache après une mise à jour)
+        run: grep -rl "__VERSION__" site | xargs sed -i "s/__VERSION__/${GITHUB_SHA::8}/g"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

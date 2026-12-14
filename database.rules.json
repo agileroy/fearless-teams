@@ -1,0 +1,79 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "fearlessTeams": {
+      "keys": {
+        "$sid": {
+          ".write": "auth != null && ((!data.exists() && newData.exists() && !root.child('fearlessTeams/sessions/' + $sid).exists()) || (!newData.exists() && root.child('fearlessTeams/sessions/' + $sid + '/owners/' + auth.uid).exists()))",
+          ".validate": "$sid.matches(/^[a-z0-9]{12}$/) && newData.isString() && newData.val().matches(/^[a-z0-9]{24}$/)"
+        }
+      },
+      "sessions": {
+        "$sid": {
+          ".write": "auth != null && !newData.exists() && root.child('fearlessTeams/sessions/' + $sid + '/owners/' + auth.uid).exists()",
+          ".validate": "$sid.matches(/^[a-z0-9]{12}$/) && newData.child('meta').exists()",
+          "meta": {
+            ".read": "auth != null",
+            ".write": "auth != null && ((!data.exists() && newData.exists() && newData.parent().child('owners').child(auth.uid).exists()) || (data.exists() && newData.exists() && root.child('fearlessTeams/sessions/' + $sid + '/owners/' + auth.uid).exists()))",
+            ".validate": "newData.hasChildren(['title', 'named', 'families', 'levels', 'closed', 'createdAt'])",
+            "title": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
+            },
+            "named": {
+              ".validate": "newData.isBoolean() && (!data.exists() || newData.val() === data.val())"
+            },
+            "families": {
+              ".validate": "newData.isString() && newData.val().matches(/^(devoile|ose|soutiens|celebre)(,(devoile|ose|soutiens|celebre)){0,3}$/) && (!data.exists() || newData.val() === data.val())"
+            },
+            "levels": {
+              ".validate": "newData.isString() && newData.val().matches(/^1?2?3?$/) && newData.val().length >= 1 && (!data.exists() || newData.val() === data.val())"
+            },
+            "closed": {
+              ".validate": "newData.isBoolean()"
+            },
+            "createdAt": {
+              ".validate": "newData.isNumber() && ((data.exists() && newData.val() === data.val()) || (!data.exists() && newData.val() === now))"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "owners": {
+            ".read": "auth != null && data.child(auth.uid).exists()",
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && newData.exists()",
+              ".validate": "newData.isString() && newData.val() === newData.parent().parent().parent().parent().child('keys').child($sid).val()"
+            }
+          },
+          "participants": {
+            ".read": "auth != null && data.parent().child('owners').child(auth.uid).exists()",
+            "$uid": {
+              ".read": "auth != null && auth.uid === $uid",
+              ".write": "auth != null && ((auth.uid === $uid && (!newData.exists() || root.child('fearlessTeams/sessions/' + $sid + '/meta/closed').val() === false)) || (!newData.exists() && root.child('fearlessTeams/sessions/' + $sid + '/owners/' + auth.uid).exists()))",
+              ".validate": "newData.hasChildren(['name', 'map', 'updatedAt'])",
+              "name": {
+                ".validate": "newData.isString() && newData.val().length <= 50 && ((root.child('fearlessTeams/sessions/' + $sid + '/meta/named').val() === true && newData.val().length >= 1) || (root.child('fearlessTeams/sessions/' + $sid + '/meta/named').val() === false && newData.val() === ''))"
+              },
+              "map": {
+                ".validate": "newData.isString() && newData.val().length <= 600 && newData.val().matches(/^[a-z-]{2,30}:[fpde](,[a-z-]{2,30}:[fpde]){0,14}$/)"
+              },
+              "updatedAt": {
+                ".validate": "newData.isNumber() && newData.val() === now"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "$other": {
+        ".validate": false
+      }
+    }
+  }
+}

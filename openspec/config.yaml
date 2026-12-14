@@ -1,0 +1,22 @@
+schema: spec-driven
+
+# Project context: constraints an agent cannot infer from the code.
+context: |
+  Rédiger tous les artefacts OpenSpec (proposal, design, specs, tasks) en français.
+  Outil pour le jeu de cartes Fearless Teams de Jean-Christophe Pagès (https://www.linkedin.com/in/jcpages/) : la sécurité psychologique
+  dans les équipes. 60 cartes, 4 familles (devoile, ose, soutiens, celebre), 3 niveaux d'intensité, 10 ateliers.
+  Cartes, illustrations, textes, règles d'or et ateliers viennent du jeu et de son guide de facilitation, reproduits avec l'accord de l'auteur.
+  Construit sur la base de Moving Motivators et Managers Fears (même architecture, même projet Firebase).
+  Interface en français uniquement pour l'instant.
+  Hébergement : site statique sur GitHub Pages (https://agileroy.github.io/fearless-teams/), sans serveur, sans publicité, dépôt public.
+  Le jeu, le guide et le mode Animer : aucune donnée ne quitte le navigateur, Firebase n'est pas chargé.
+  Séance d'équipe Fearless Map (equipe.html, participer.html) : Firebase Realtime Database du projet moving-motivators-vleroy,
+  partagé avec Moving Motivators (branche movingMotivators) et Managers Fears (branche managerFears) ; notre branche : fearlessTeams.
+  Les règles se publient d'un seul bloc : chaque dépôt fusionne ses règles avec celles des deux autres (scripts/merge-rules.mjs) avant de publier.
+  Seules les cartes partagées volontairement vont dans la base ; jamais les expérimentations ni les notes de l'animateur.
+  Le VPN de l'entreprise (proxy Zscaler) bloque Firebase : séance d'équipe hors VPN ou depuis un téléphone.
+  Stack : HTML/CSS/JavaScript vanilla en modules ES, sans framework ni étape de build (dossier site/).
+  site/js/core.js et site/js/team-core.js : logique pure testée avec Node.js ; site/js/team-store.js seul module Firebase.
+  Thème : cramoisi #CD1F45, couleurs des familles (Dévoile #D74760, Ose #FF9136, Soutiens #1FB09D, Célèbre #B15391),
+  cartes reproduites en HTML comme les vraies, Bebas Neue + Nunito auto-hébergées. Thème clair / sombre mémorisé sous la clé de la boîte à outils.
+  Tests : npm test, à faire évoluer avec chaque changement de comportement ; la publication est bloquée si un test échoue.
