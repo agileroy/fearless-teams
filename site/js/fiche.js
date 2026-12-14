@@ -59,6 +59,6 @@ export function videoHtml(w) {
       <track kind="captions" src="video/${v}.vtt" srclang="fr" label="Français">
       <a href="video/${v}.mp4">Télécharger la vidéo de présentation</a>
     </video>
-    <figcaption>${esc(w.name)} en ${esc(w.video.duration)} · voix de synthèse · sous-titres disponibles</figcaption>
+    <figcaption>${esc(w.name)} en ${esc(w.video.duration)}</figcaption>
   </figure>`;
 }
