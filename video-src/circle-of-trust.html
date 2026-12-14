@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="app.css">
+<style>
+  html { background: #000; } body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #FBF7F6; font-family: var(--body); color: #22191C; }
+  .abs { position: absolute; }
+  .bebas { font-family: var(--display); line-height: .95; letter-spacing: .01em; }
+  .bg { position: absolute; inset: 0; }
+  .strip { position: absolute; left: 0; bottom: 0; height: 18px; display: flex; }
+  .strip i { flex: 1; }
+  .kicker { font-family: var(--display); font-size: 40px; letter-spacing: .08em; color: #CD1F45; }
+  .badge { display: inline-flex; align-items: center; gap: 22px; }
+  .badge b { width: 96px; height: 96px; border-radius: 50%; background: #CD1F45; color: #fff; display: grid; place-items: center; font-family: var(--display); font-size: 64px; font-weight: 400; }
+  .badge span { font-family: var(--display); font-size: 120px; line-height: 1; }
+  .lead { font-size: 46px; font-weight: 700; line-height: 1.3; max-width: 820px; }
+  .chip2 { white-space: nowrap; display: inline-flex; align-items: center; gap: 18px; padding: 22px 34px; border-radius: 999px; background: #fff; box-shadow: 0 20px 40px -24px rgba(60,10,20,.5); font-size: 44px; font-weight: 800; }
+  .chip2 svg { width: 48px; height: 48px; fill: none; stroke: #CD1F45; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .back { position: absolute; width: 380px; aspect-ratio: 657/923; border-radius: 22px; background: #CD1F45 url(img/full/cover.webp) center/cover; box-shadow: 0 24px 40px -22px rgba(60,10,20,.7); }
+  .fcard { border-radius: 22px; }
+  .bubble { position: absolute; background: #fff; border-radius: 40px; padding: 26px 34px; box-shadow: 0 20px 40px -24px rgba(60,10,20,.5); display: grid; gap: 12px; }
+  .bubble i { display: block; height: 14px; border-radius: 7px; background: #E9DDE0; }
+  .bubble::after { content: ""; position: absolute; bottom: -18px; left: 46px; border: 18px solid transparent; border-top-color: #fff; border-bottom: 0; }
+  .ring { position: absolute; width: 300px; height: 300px; }
+  .ring text { font-family: var(--display); }
+  .note { position: absolute; width: 560px; padding: 44px 48px; background: #FFE27A; color: #3A2E00; font-size: 46px; font-weight: 800; line-height: 1.25; box-shadow: 0 30px 50px -28px rgba(60,40,0,.6); }
+  .q { font-size: 44px; font-weight: 700; display: flex; gap: 20px; align-items: baseline; }
+  .q::before { content: "?"; font-family: var(--display); color: #CD1F45; font-size: 60px; }
+  .flame svg { width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div style="position:absolute;left:-9999px"><img src="img/cards/passion.webp"><img src="img/cards/mode-d-emploi.webp"><img src="img/cards/super-pouvoir-cache.webp"><img src="img/cards/besoin.webp"><img src="img/cards/questionnement.webp"><img src="img/cards/meteo-interieure.webp"><img src="img/cards/ecoute.webp"><img src="img/full/cover.webp"></div>
+<script>
+const FLAME = 'M12 1.8c.9 3.6 4.9 5.6 4.9 11a4.9 4.9 0 0 1-9.8 0c0-2.3 1-3.8 2.2-5 .1 1.8.8 3 1.9 3.4-.5-3.3.2-6.6.8-9.4z';
+const flameSvg = (fill) => `<svg viewBox="6.6 1.4 10.8 16.8"><path fill="${fill}" d="${FLAME}"/></svg>`;
+const flames = (n) => `<span class="flames" aria-hidden="true">${[1,2,3].map(i => `<svg viewBox="6.6 1.4 10.8 16.8"><path class="${i<=n?'on':'off'}" d="${FLAME}"/></svg>`).join('')}</span>`;
+const CARDS = {
+  'meteo-interieure': ['devoile', 'DÉVOILE', 'Météo intérieure', 'Exprimer mon ressenti', "Si ton quotidien dans l'équipe était une météo, quelle serait-elle et pourquoi ?", 1],
+  'ecoute': ['soutiens', 'SOUTIENS', 'Écoute', 'Écouter pleinement', "Écoute jusqu'au bout sans interrompre ni préparer ta réponse", 1],
+  'gratitude': ['celebre', 'CÉLÈBRE', 'Gratitude', 'Exprimer ma reconnaissance', 'Remercie un collègue pour une contribution précise', 1],
+  'curiosite': ['ose', 'OSE', 'Curiosité', 'Poser une question', 'Pose une question dont tu aimerais connaître la réponse', 1],
+  'passion': ['devoile', 'DÉVOILE', 'Passion', 'Partager une facette de moi', 'Partage une passion que peu de personnes connaissent ici', 1],
+  'mode-d-emploi': ['devoile', 'DÉVOILE', "Mode d'emploi", 'Expliquer mon fonctionnement', "Si tu pouvais écrire ton propre manuel d'utilisation à destination de l'équipe, quelle serait la première instruction ?", 1],
+  'super-pouvoir-cache': ['devoile', 'DÉVOILE', 'Super-pouvoir caché', 'Révéler mes talents', "Quel talent as-tu que l'équipe n'exploite pas suffisamment ?", 1],
+  'besoin': ['devoile', 'DÉVOILE', 'Besoin', 'Exprimer mes besoins', 'De quoi aurais-tu besoin pour donner le meilleur de toi-même ?', 2],
+  'questionnement': ['soutiens', 'SOUTIENS', 'Questionnement', 'Chercher à comprendre', 'Pose une question ouverte, sans chercher à orienter la réponse', 1],
+};
+const card = (id, w) => { const [f, band, name, sub, prompt, lvl] = CARDS[id];
+  return `<div class="fcard abs" data-fam="${f}" style="width:${w}px"><span class="fcard-band">${band}</span><img class="fcard-ill" src="img/cards/${id}.webp"><span class="fcard-name">${name}</span><span class="fcard-sub">${sub}</span><span class="fcard-prompt">${prompt}</span><span class="fcard-foot"></span>${flames(lvl)}</div>`; };
+const ICON = {
+  clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg>',
+  people: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.8.6 3 2.2 3.5 5.2"/></svg>',
+  flame: `<svg viewBox="0 0 24 24"><path d="${FLAME}"/></svg>`,
+};
+
+// ---------- easing ----------
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const p = (t, a, d) => clamp((t - a) / d);
+const out = (x) => 1 - Math.pow(1 - x, 3);
+const inout = (x) => x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2;
+const back = (x) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3*Math.pow(x-1,3) + c1*Math.pow(x-1,2); };
+const lerp = (a, b, x) => a + (b - a) * x;
+/** apparition (de 0 à 1) puis disparition en fin de scène */
+const life = (t, a, d, end, outDur = .4) => out(p(t, a, d)) * (1 - inout(p(t, end - outDur, outDur)));
+const S = (el, css) => { for (const k in css) el.style[k] = css[k]; };
+const fadeUp = (el, t, a, d, end, dy = 40) => { const v = life(t, a, d, end); S(el, { opacity: v, transform: `translateY(${(1 - out(p(t, a, d))) * dy}px)` }); };
+
+const stage = document.getElementById('stage');
+const $ = (s) => stage.querySelector(s);
+const STRIP = '<div class="strip" id="strip" style="width:1920px"><i style="background:#D74760"></i><i style="background:#FF9136"></i><i style="background:#1FB09D"></i><i style="background:#B15391"></i></div>';
+
+
+const PEOPLE = ['#D74760', '#FF9136', '#1FB09D', '#B15391', '#E0782B', '#2F7D9B', '#7A4CC2', '#C2410C'];
+const person = (c, size = 70) => `<svg viewBox="0 0 40 40" width="${size}" height="${size}"><circle cx="20" cy="13" r="8" fill="${c}"/><path d="M5 38c1.5-9 7.5-13 15-13s13.5 4 15 13z" fill="${c}"/></svg>`;
+const D = window.DURS || [6, 9, 6.5, 6.5, 11, 9, 7, 8, 9.8];
+const scenes = [
+  { // 0 · Titre
+    dur: D[0],
+    html: `<div class="bg" style="background:#CD1F45"></div>
+      <div class="abs" id="ring" style="left:810px;top:120px;width:300px;height:300px"></div>
+      <div class="abs kicker" id="k" style="left:0;width:1920px;top:470px;text-align:center;color:#FFD0DA">FEARLESS TEAMS · ATELIER</div>
+      <div class="abs bebas" id="ti" style="left:0;width:1920px;top:520px;text-align:center;font-size:230px;color:#fff">CIRCLE OF TRUST</div>
+      <div class="abs" id="tg" style="left:0;width:1920px;top:780px;text-align:center;font-size:48px;color:#fff;font-weight:600">Se découvrir au-delà de nos fonctions.</div>
+      ${STRIP}`,
+    setup() {
+      const r = $('#ring');
+      for (let i = 0; i < 6; i++) {
+        const a = -Math.PI / 2 + i * Math.PI / 3;
+        r.insertAdjacentHTML('beforeend', `<div class="abs pp" style="left:${150 + Math.cos(a) * 110 - 35}px;top:${150 + Math.sin(a) * 110 - 35}px">${person('#fff')}</div>`);
+      }
+    },
+    update(t, end) {
+      [...stage.querySelectorAll('.pp')].forEach((el, i) => { const v = back(p(t, .1 + i * .1, .45)); S(el, { opacity: clamp(p(t, .1 + i * .1, .15)) * (1 - inout(p(t, end - .5, .4))), transform: `rotate(${-t * 6}deg) scale(${v})` }); });
+      S($('#ring'), { transform: `rotate(${t * 6}deg)` });
+      fadeUp($('#k'), t, .6, .5, end, 20);
+      fadeUp($('#ti'), t, .7, .7, end, 60);
+      fadeUp($('#tg'), t, 1.3, .6, end, 30);
+      S($('#strip'), { width: `${out(p(t, .3, 1.1)) * 1920}px` });
+      S($('.bg'), { opacity: 1 - inout(p(t, end - .45, .45)) });
+    },
+  },
+  { // 1 · Le principe
+    dur: D[1],
+    html: `<div class="abs kicker" id="k" style="left:180px;top:170px">LE PRINCIPE</div>
+      <div class="abs bebas" id="h" style="left:180px;top:220px;font-size:130px;width:1600px">APPRENDRE À MIEUX SE CONNAÎTRE</div>
+      <div class="abs" id="c1" style="left:180px;top:470px"><span class="chip2">${ICON.clock}30 à 45 min</span></div>
+      <div class="abs" id="c2" style="left:640px;top:470px"><span class="chip2">${ICON.people}3 à 10 personnes</span></div>
+      <div class="abs" id="c3" style="left:1150px;top:470px"><span class="chip2">${ICON.flame}Intensité 1 puis 2</span></div>
+      <div class="abs" id="f1" style="left:180px;top:640px"><span class="chip2" style="background:#D74760;color:#fff">Dévoile</span></div>
+      <div class="abs" id="f2" style="left:470px;top:640px"><span class="chip2" style="background:#1FB09D;color:#fff">Soutiens</span></div>
+      <div class="abs" id="l" style="left:180px;top:800px;font-size:44px;color:#6B5F63;font-weight:600">Écoute mutuelle, authenticité, au rythme de chacun.</div>`,
+    update(t, end) {
+      fadeUp($('#k'), t, .1, .5, end, 20);
+      fadeUp($('#h'), t, .2, .6, end, 40);
+      ['#c1', '#c2', '#c3', '#f1', '#f2'].forEach((s, i) => { const a = 1 + i * .35 + (i > 2 ? 2.2 : 0); S($(s), { opacity: clamp(p(t, a, .2)) * (1 - inout(p(t, end - .4, .4))), transform: `scale(${back(p(t, a, .5))})`, transformOrigin: 'left center' }); });
+      fadeUp($('#l'), t, 5.2, .6, end, 20);
+    },
+  },
+  { // 2 · Installer le cadre
+    dur: D[2],
+    html: `<div class="abs" id="b" style="left:180px;top:200px"><span class="badge"><b>1</b><span>INSTALLER LE CADRE</span></span></div>
+      <div class="abs lead" id="l" style="left:180px;top:360px;width:760px">Présenter les règles d'or, et le droit de passer.</div>
+      <div class="abs" id="rules" style="left:1080px;top:200px;width:680px;padding:44px 48px;background:#fff;border-radius:28px;box-shadow:0 30px 50px -28px rgba(60,10,20,.5);display:grid;gap:22px"></div>`,
+    setup() {
+      const R = ['Tu as toujours le droit de passer', 'Écoute sans juger', 'Questionne sans accuser', 'Respecte la confidentialité convenue', 'Accueille les désaccords'];
+      $('#rules').innerHTML = `<div class="kicker" style="font-size:34px">LES RÈGLES D'OR</div>` + R.map((r, i) => `<div class="rr" style="font-family:var(--display);font-size:${i ? 46 : 54}px;line-height:1.05;display:flex;gap:18px;align-items:center;${i ? '' : 'color:#CD1F45'}"><span style="width:16px;height:16px;border-radius:4px;background:#CD1F45;flex:none"></span>${r}</div>`).join('');
+    },
+    update(t, end) {
+      fadeUp($('#b'), t, .1, .5, end, 30);
+      fadeUp($('#l'), t, .4, .5, end, 30);
+      S($('#rules'), { opacity: life(t, .5, .5, end), transform: `translateY(${(1 - out(p(t, .5, .6))) * 60}px)` });
+      [...stage.querySelectorAll('.rr')].forEach((el, i) => fadeUp(el, t, 1.0 + i * .35, .4, end, 16));
+      const hl = stage.querySelector('.rr');
+      if (hl) S(hl, { transform: `scale(${1 + .06 * Math.sin(Math.PI * p(t, 3.2, 1.2))})`, transformOrigin: 'left center' });
+    },
+  },
+  { // 3 · Choisir une carte Dévoile
+    dur: D[3],
+    html: `<div class="abs" id="b" style="left:180px;top:220px"><span class="badge"><b>2</b><span>CHOISIR UNE CARTE</span></span></div>
+      <div class="abs lead" id="l" style="left:180px;top:380px;width:680px">Chacun choisit une carte Dévoile sur laquelle il a envie de s'exprimer.</div>
+      <div class="abs" id="fan" style="left:1040px;top:220px;width:760px;height:640px"></div>`,
+    setup() {
+      const ids = ['mode-d-emploi', 'super-pouvoir-cache', 'passion', 'besoin'];
+      $('#fan').innerHTML = ids.map((id, i) => `<div class="abs fc" style="left:${i * 120}px;top:40px">${card(id, 340)}</div>`).join('');
+    },
+    update(t, end) {
+      fadeUp($('#b'), t, .1, .5, end, 30);
+      fadeUp($('#l'), t, .4, .5, end, 30);
+      const sp = inout(p(t, .5, .9));
+      [...stage.querySelectorAll('.fc')].forEach((el, i) => {
+        const pick = i === 2 ? inout(p(t, 2.2, .7)) : 0;
+        const ang = lerp(0, (i - 1.5) * 9, sp);
+        S(el, { opacity: life(t, .3, .4, end), transform: `translateX(${lerp(180 - i * 60, 0, sp)}px) translateY(${Math.abs(i - 1.5) * 18 * sp - pick * 130}px) rotate(${ang * (1 - pick)}deg) scale(${1 + pick * .14})`, zIndex: i === 2 && pick > 0 ? 9 : i, filter: i !== 2 && t > 2.2 ? `opacity(${1 - .45 * p(t, 2.2, .6)})` : 'none' });
+      });
+    },
+  },
+  { // 4 · Partager en petits groupes
+    dur: D[4],
+    html: `<div class="abs" id="b" style="left:180px;top:150px"><span class="badge"><b>3</b><span>PARTAGER EN PETITS GROUPES</span></span></div>
+      <div class="abs lead" id="l" style="left:180px;top:300px;width:1100px">En binômes ou en trios : une personne parle, les autres pratiquent une carte Soutiens.</div>
+      <div class="abs" id="grp" style="left:180px;top:520px;width:900px;height:420px"></div>
+      <div class="abs" id="c1" style="left:1180px;top:470px">${card('ecoute', 270)}</div>
+      <div class="abs" id="c2" style="left:1480px;top:500px">${card('questionnement', 270)}</div>
+      <svg class="ring" id="ring" viewBox="0 0 300 300" style="left:1560px;top:110px;width:240px;height:240px">
+        <circle cx="150" cy="150" r="128" fill="#fff" stroke="#EFE3E6" stroke-width="20"/>
+        <circle id="arc" cx="150" cy="150" r="128" fill="none" stroke="#CD1F45" stroke-width="20" stroke-linecap="round" transform="rotate(-90 150 150)" stroke-dasharray="804" stroke-dashoffset="804"/>
+        <text id="tx" x="150" y="168" text-anchor="middle" font-size="72" fill="#22191C">0:00</text>
+        <text x="150" y="222" text-anchor="middle" font-size="30" fill="#6B5F63">10 À 20 MIN</text>
+      </svg>`,
+    setup() {
+      const groups = [[0, 1], [2, 3, 4], [5, 6]];
+      const pos = [[40, 60], [330, 20], [660, 80]];
+      $('#grp').innerHTML = groups.map((g, gi) => `<div class="abs gg" style="left:${pos[gi][0]}px;top:${pos[gi][1]}px;width:250px;height:250px;border-radius:50%;background:#fff;box-shadow:0 20px 40px -26px rgba(60,10,20,.5)">
+        ${g.map((pi, k) => { const a = -Math.PI / 2 + k * 2 * Math.PI / g.length; return `<div class="abs" style="left:${125 + Math.cos(a) * 62 - 32}px;top:${125 + Math.sin(a) * 62 - 32}px">${person(PEOPLE[pi], 64)}</div>`; }).join('')}
+        <div class="abs talk" style="left:${125 - 36}px;top:-50px;width:72px;height:56px"><svg viewBox="0 0 72 56" width="72" height="56"><path d="M10 2h52a8 8 0 0 1 8 8v24a8 8 0 0 1-8 8H30l-12 12v-12h-8a8 8 0 0 1-8-8V10a8 8 0 0 1 8-8z" fill="#fff" stroke="#D74760" stroke-width="3"/><circle cx="22" cy="22" r="4.5" fill="#D74760"/><circle cx="36" cy="22" r="4.5" fill="#D74760"/><circle cx="50" cy="22" r="4.5" fill="#D74760"/></svg></div></div>`).join('');
+    },
+    update(t, end) {
+      fadeUp($('#b'), t, .1, .5, end, 30);
+      fadeUp($('#l'), t, .4, .5, end, 30);
+      [...stage.querySelectorAll('.gg')].forEach((el, i) => { const a = 1 + i * .3; S(el, { opacity: clamp(p(t, a, .2)) * (1 - inout(p(t, end - .4, .4))), transform: `scale(${back(p(t, a, .5))})` }); });
+      [...stage.querySelectorAll('.talk')].forEach((el, i) => { const ph = (t * 1.3 + i * .7) % 2.6; S(el, { opacity: clamp(p(t, 2.2, .3)) * (ph < 1.6 ? 1 : 0) * (1 - inout(p(t, end - .4, .4))), transform: `scale(${.8 + .2 * Math.sin(ph * 6)})` }); });
+      [['#c1', 4.2], ['#c2', 4.8]].forEach(([s, a]) => { const v = p(t, a, .7); S($(s), { opacity: clamp(v * 3) * (1 - inout(p(t, end - .4, .4))), transform: `translateY(${(1 - out(v)) * 120}px) rotate(${lerp(10, s === '#c1' ? -4 : 5, out(v))}deg)` }); });
+      S($('#ring'), { opacity: life(t, 1.4, .5, end) });
+      const k = inout(p(t, 1.8, end - 2.6));
+      $('#arc').setAttribute('stroke-dashoffset', String(804 * (1 - k)));
+      const sec = Math.round(k * 1200);
+      $('#tx').textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+    },
+  },
+  { // 5 · Débriefer
+    dur: D[5],
+    html: `<div class="abs" id="b" style="left:180px;top:240px"><span class="badge"><b>4</b><span>DÉBRIEFER ENSEMBLE</span></span></div>
+      <div class="abs lead" id="l" style="left:180px;top:400px;width:820px">Partager ce qu'on a appris, sans raconter les confidences des autres.</div>
+      <div class="abs" id="circle" style="left:1160px;top:200px;width:620px;height:620px"></div>
+      <div class="abs" id="lock" style="left:1395px;top:430px;width:150px;height:160px">
+        <svg viewBox="0 0 48 52" width="150" height="160"><path d="M14 22v-7a10 10 0 0 1 20 0v7" fill="none" stroke="#CD1F45" stroke-width="5" stroke-linecap="round"/><rect x="6" y="22" width="36" height="28" rx="6" fill="#CD1F45"/><circle cx="24" cy="34" r="4" fill="#fff"/><rect x="22" y="35" width="4" height="8" rx="2" fill="#fff"/></svg>
+      </div>`,
+    setup() {
+      const c = $('#circle');
+      for (let i = 0; i < 8; i++) {
+        const a = -Math.PI / 2 + i * Math.PI / 4;
+        c.insertAdjacentHTML('beforeend', `<div class="abs pp" data-a="${a}" style="left:${310 + Math.cos(a) * 250 - 40}px;top:${310 + Math.sin(a) * 250 - 40}px">${person(PEOPLE[i], 80)}</div>`);
+      }
+    },
+    update(t, end) {
+      fadeUp($('#b'), t, .1, .5, end, 30);
+      fadeUp($('#l'), t, .4, .5, end, 30);
+      [...stage.querySelectorAll('.pp')].forEach((el, i) => { const a = .6 + i * .08; const v = out(p(t, a, .7)); const ang = Number(el.dataset.a); S(el, { opacity: clamp(p(t, a, .2)) * (1 - inout(p(t, end - .4, .4))), transform: `translate(${-Math.cos(ang) * 160 * (1 - v)}px, ${-Math.sin(ang) * 160 * (1 - v)}px) scale(${.6 + .4 * v})` }); });
+      const lv = back(p(t, 3.4, .5));
+      S($('#lock'), { opacity: clamp(p(t, 3.4, .2)) * (1 - inout(p(t, end - .4, .4))), transform: `scale(${lv})` });
+    },
+  },
+  { // 6 · Conclure
+    dur: D[6],
+    html: `<div class="abs" id="b" style="left:180px;top:170px"><span class="badge"><b>5</b><span>CONCLURE</span></span></div>
+      <div class="abs lead" id="l" style="left:180px;top:330px;width:880px">Identifier ce qui pourrait nous aider à mieux travailler ensemble.</div>
+      <div class="abs" id="qs" style="left:180px;top:560px;display:grid;gap:26px">
+        <div class="q" id="q1">Qu'est-ce qui facilite notre compréhension mutuelle ?</div>
+        <div class="q" id="q2">Qu'avons-nous découvert sur notre manière d'écouter ?</div>
+        <div class="q" id="q3">Que pourrions-nous faire différemment ?</div>
+      </div>
+      <div class="note" id="n" style="left:1240px;top:240px;width:520px">On se dit quand on a besoin de calme pour se concentrer.</div>`,
+    update(t, end) {
+      fadeUp($('#b'), t, .1, .5, end, 30);
+      fadeUp($('#l'), t, .4, .5, end, 30);
+      ['#q1', '#q2', '#q3'].forEach((s, i) => fadeUp($(s), t, 1.4 + i * .5, .5, end, 20));
+      const v = p(t, 3.2, .6);
+      S($('#n'), { opacity: clamp(v * 4) * (1 - inout(p(t, end - .4, .4))), transform: `scale(${lerp(1.3, 1, out(v))}) rotate(${lerp(-12, -3, out(v))}deg)` });
+    },
+  },
+  { // 7 · Vigilance
+    dur: D[7],
+    html: `<div class="bg" style="background:#22191C"></div>
+      <div class="abs kicker" id="k" style="left:0;width:1920px;top:300px;text-align:center;color:#FF9FB2">POINT DE VIGILANCE</div>
+      <div class="abs bebas" id="h" style="left:0;width:1920px;top:360px;text-align:center;font-size:140px;color:#fff;white-space:nowrap">LA VULNÉRABILITÉ CHOISIE EST UTILE</div>
+      <div class="abs bebas" id="h2" style="left:0;width:1920px;top:540px;text-align:center;font-size:90px;color:#FF9FB2;white-space:nowrap">LA VULNÉRABILITÉ IMPOSÉE NE L'EST PAS</div>`,
+    update(t, end) {
+      S($('.bg'), { opacity: inout(p(t, 0, .4)) * (1 - inout(p(t, end - .45, .45))) });
+      fadeUp($('#k'), t, .4, .5, end, 20);
+      const v = p(t, 2.1, .7);
+      S($('#h'), { opacity: out(v) * (1 - inout(p(t, end - .4, .4))), transform: `scale(${lerp(.9, 1, out(v))})` });
+      const v2 = p(t, 6.3, .7);
+      S($('#h2'), { opacity: out(v2) * (1 - inout(p(t, end - .4, .4))), transform: `scale(${lerp(.9, 1, out(v2))})` });
+    },
+  },
+  { // 8 · Variantes et fin
+    dur: D[8],
+    html: `<div class="abs kicker" id="k" style="left:180px;top:150px">VARIANTES</div>
+      <div class="abs" id="v" style="left:214px;top:270px;display:flex;gap:24px;font-size:0;zoom:.84">
+        <span class="chip2" id="v1">Binômes tournants</span><span class="chip2" id="v2">Intégration d'un nouveau membre</span><span class="chip2" id="v3">Échanges individuels</span>
+      </div>
+      <div class="bg" id="end" style="background:#CD1F45"></div>
+      <div class="abs flame" id="fl" style="left:900px;top:240px;width:120px;height:180px">${flameSvg('#fff')}</div>
+      <div class="abs bebas" id="t" style="left:0;width:1920px;top:450px;text-align:center;font-size:170px;color:#fff">FEARLESS TEAMS</div>
+      <div class="abs" id="u" style="left:0;width:1920px;top:640px;text-align:center;font-size:46px;color:#fff;font-weight:700">agileroy.github.io/fearless-teams</div>
+      <div class="abs" id="a" style="left:0;width:1920px;top:720px;text-align:center;font-size:36px;color:#FFD0DA;font-weight:600">Un jeu de Jean-Christophe Pagès</div>
+      ${STRIP}`,
+    update(t, end) {
+      const E = window.END_AT || 3.9; // début du rideau de fin
+      fadeUp($('#k'), t, .1, .4, E + .4, 20);
+      ['#v1', '#v2', '#v3'].forEach((s, i) => { const a = .3 + i * .3; S($(s), { opacity: clamp(p(t, a, .2)) * (1 - p(t, E + .1, .3)), transform: `scale(${back(p(t, a, .5))})` }); });
+      const c = inout(p(t, E, .7));
+      S($('#end'), { transform: `translateY(${(1 - c) * 100}%)` });
+      S($('#strip'), { width: `${out(p(t, E + .5, .9)) * 1920}px` });
+      const f = back(p(t, E + .6, .6));
+      S($('#fl'), { opacity: clamp(p(t, E + .6, .2)), transform: `scale(${f})` });
+      fadeUp($('#t'), t, E + .8, .6, 99, 40);
+      fadeUp($('#u'), t, E + 1.3, .5, 99, 20);
+      fadeUp($('#a'), t, E + 1.6, .5, 99, 20);
+      S(stage, { opacity: 1 - inout(p(t, end - .6, .6)) });
+    },
+  },
+];
+
+let current = -1;
+window.SCENES = scenes.map((s) => s.dur);
+window.renderAt = (i, t) => {
+  const s = scenes[i];
+  if (current !== i) { stage.innerHTML = s.html; stage.style.opacity = 1; s.setup?.(); current = i; }
+  s.update(t, s.dur);
+};
+window.ready = document.fonts.ready.then(() => Promise.all([...document.images].map((im) => im.decode?.().catch(() => {}))));
+</script>
+</body>
+</html>

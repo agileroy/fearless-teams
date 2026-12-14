@@ -51,6 +51,7 @@ export const WORKSHOPS = [
     intensity: '1 puis 2',
     families: ['devoile', 'soutiens'],
     illustration: 'passion',
+    video: { id: 'circle-of-trust', duration: '1 min' },
     objectives: 'Mieux comprendre les personnes qui composent l\'équipe, développer l\'écoute mutuelle et favoriser l\'authenticité.',
     material: 'Disposer les cartes Dévoile sélectionnées face visible. Préparer quelques cartes Soutiens pour les personnes qui écouteront. Cartes adaptées : Passion, Mode d\'emploi, Météo intérieure, Super-pouvoir caché, Besoin, Écoute, Questionnement.',
     script: 'Nous travaillons ensemble, mais connaissons-nous réellement les personnes qui se cachent derrière nos fonctions ? Cet atelier nous propose de découvrir ce que chacun souhaite partager, à son propre rythme.',
