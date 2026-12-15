@@ -71,7 +71,7 @@ export function cardHtml(id, { as = 'div', featured = false, cls = '', lazy = tr
   if (!c) return '';
   const fam = FAMILY[c.family];
   const attrs = as === 'button'
-    ? `type="button" data-card="${c.id}" aria-label="${esc(`${c.name}, ${fam.name}, intensité ${c.level} sur 3. Voir la carte`)}"`
+    ? `type="button" data-card="${c.id}"`
     : 'aria-hidden="true"';
   return `<${as} class="fcard ${featured ? 'is-featured' : ''} ${cls}" data-fam="${c.family}" ${attrs}>
     <span class="fcard-band">${esc(fam.name.toUpperCase())}</span>
@@ -81,6 +81,7 @@ export function cardHtml(id, { as = 'div', featured = false, cls = '', lazy = tr
     ${prompt ? `<span class="fcard-prompt">${esc(c.prompt)}</span>` : ''}
     <span class="fcard-foot"></span>
     ${flames(c.level).replace('role="img"', 'aria-hidden="true"')}
+    ${as === 'button' ? `<span class="sr-only">, intensité ${c.level} sur 3</span>` : ''}
   </${as}>`;
 }
 
