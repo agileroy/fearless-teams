@@ -27,7 +27,8 @@ function renderStatic() {
   </article>`).join('');
   $('#golden').innerHTML = goldenRulesHtml();
   const fan = ['passion', 'curiosite', 'ecoute', 'gratitude'];
-  $('#hero-fan').innerHTML = fan.map((id) => cardHtml(id, { lazy: false })).join('');
+  const heroFan = $('#hero-fan'); // éventail d'accueil, remplacé par la vidéo de présentation
+  if (heroFan) heroFan.innerHTML = fan.map((id) => cardHtml(id, { lazy: false })).join('');
   $('#filter-families').innerHTML = FAMILIES.map((f) => `<button type="button" class="toggle" data-fam="${f.id}" data-family="${f.id}"><span class="dot"></span>${esc(f.name)}</button>`).join('');
   $('#filter-levels').innerHTML = LEVELS.map((l) => `<button type="button" class="toggle" data-level="${l.n}" title="${esc(l.name)}">${flames(l.n)}<span class="sr-only">${esc(l.name)}</span></button>`).join('');
 }

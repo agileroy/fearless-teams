@@ -74,3 +74,7 @@ Développement piloté par les spécifications avec [OpenSpec](https://github.co
 - Fiche Fearless Challenge (individuelle, à rouvrir à l'inspection) et Fearless Team Agreement (droits et responsabilités, à imprimer).
 - Séances d'équipe pour Safe & Bold (rétro en quatre espaces) et The Elephant in the Room (sujets anonymes).
 - Version anglaise.
+
+## Vidéo de présentation
+
+L'accueil présente le jeu en une minute (`site/video/presentation.mp4`, avec aperçu et sous-titres) : les quatre familles, les cartes, les dix ateliers, la Fearless Map et comment commencer.
