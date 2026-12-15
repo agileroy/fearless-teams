@@ -583,3 +583,4 @@ body.participant .theme-toggle { margin-left: auto; }
 .hero-video { margin: 0; width: 100%; max-width: 560px; justify-self: end; }
 .hero-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #22191C; border-radius: 14px; box-shadow: 0 24px 44px -28px rgb(34 25 28 / .6); }
 @media (max-width: 820px) { .hero { grid-template-columns: minmax(0, 1fr); } .hero-video { justify-self: stretch; } }
+.deck-more-wrap { display: flex; justify-content: center; margin: 4px 0 0; }

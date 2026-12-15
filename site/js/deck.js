@@ -33,15 +33,23 @@ function renderStatic() {
   $('#filter-levels').innerHTML = LEVELS.map((l) => `<button type="button" class="toggle" data-level="${l.n}" title="${esc(l.name)}">${flames(l.n)}<span class="sr-only">${esc(l.name)}</span></button>`).join('');
 }
 
+let expanded = false;
+
 function render() {
   const f = normalizeFilter(state);
   document.querySelectorAll('[data-family]').forEach((b) => b.setAttribute('aria-pressed', String(state.families.includes(b.dataset.family))));
   document.querySelectorAll('[data-level]').forEach((b) => b.setAttribute('aria-pressed', String(state.levels.includes(Number(b.dataset.level)))));
   const list = filterCards(f);
   shown = list.map((c) => c.id);
-  $('#deck').innerHTML = list.map((c) => `<li>${cardHtml(c.id, { as: 'button' })}</li>`).join('');
+  // Sans filtre ni recherche, l'accueil montre un aperçu (3 cartes par famille) : la page reste courte.
+  const whole = list.length === CARDS.length;
+  const visible = whole && !expanded ? FAMILIES.flatMap((fam) => list.filter((c) => c.family === fam.id).slice(0, 3)) : list;
+  $('#deck').innerHTML = visible.map((c) => `<li>${cardHtml(c.id, { as: 'button' })}</li>`).join('');
   $('#deck-empty').hidden = list.length > 0;
-  $('#deck-count').textContent = `${list.length} carte${list.length > 1 ? 's' : ''}`;
+  $('#deck-count').textContent = visible.length < list.length ? `${visible.length} sur ${list.length}` : `${list.length} carte${list.length > 1 ? 's' : ''}`;
+  $('#deck-more').hidden = !whole;
+  $('#deck-more').textContent = expanded ? 'Réduire' : `Voir les ${CARDS.length} cartes`;
+  $('#deck-more').setAttribute('aria-expanded', String(expanded));
   $('#draw-deck').disabled = !list.length;
   store.set(FILTER_KEY, { families: state.families, levels: state.levels });
 }
@@ -73,6 +81,11 @@ function init() {
     state.query = e.target.value;
     clearTimeout(t);
     t = setTimeout(() => { render(); announce($('#deck-count').textContent); }, 150);
+  });
+  $('#deck-more').addEventListener('click', () => {
+    expanded = !expanded;
+    render();
+    if (!expanded) $('#deck-title').scrollIntoView({ block: 'start' });
   });
   $('#filter-reset').addEventListener('click', () => {
     state.families = FAMILIES.map((f) => f.id);

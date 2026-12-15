@@ -23,7 +23,7 @@ export const WORKSHOPS = [
     illustration: 'meteo-interieure',
     video: { id: 'fearless-minute', duration: '1 min' },
     objectives: 'Installer un rituel simple et régulier, créer des occasions de s\'exprimer et entretenir les comportements favorables à la sécurité psychologique.',
-    material: 'Sélectionner quelques cartes adaptées au contexte. Intégrer le rituel à une réunion, une rétrospective, un atelier ou un séminaire.',
+    material: 'Sélectionner quelques cartes adaptées au contexte. Intégrer l’exercice à une réunion, une rétrospective, un atelier ou un séminaire.',
     script: 'Aujourd\'hui, nous allons prendre quelques minutes pour mieux nous connaître ou renforcer un comportement collectif. Une carte, quelques échanges, aucune obligation de répondre.',
     variants: 'La carte de la semaine, la carte du jour, une carte choisie par un membre différent à chaque session.',
     steps: [
