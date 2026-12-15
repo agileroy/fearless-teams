@@ -564,3 +564,12 @@ body.participant .theme-toggle { margin-left: auto; }
 .workshop-video video { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 14px; background: #1B161C; box-shadow: var(--shadow); }
 .workshop-video figcaption { font-size: 13px; color: var(--muted); }
 @media print { .workshop-video { display: none; } }
+
+/* Lien vers la boîte à outils, dans l'en-tête de chaque outil */
+.toolbox-link {
+  display: inline-flex; align-items: center; gap: 6px; flex: none;
+  padding: 6px 10px; border: 1px solid transparent; border-radius: 999px;
+  color: inherit; font-size: 14px; font-weight: 600; text-decoration: none; opacity: .8;
+}
+.toolbox-link:hover, .toolbox-link:focus-visible { opacity: 1; border-color: currentColor; }
+@media (max-width: 560px) { .toolbox-link span { display: none; } .toolbox-link { padding: 8px; } }
