@@ -561,7 +561,10 @@ body.participant .theme-toggle { margin-left: auto; }
 
 /* Vidéo de présentation d'un atelier */
 .workshop-video { margin: 0; display: grid; gap: 6px; max-width: 760px; }
-.workshop-video video { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 14px; background: #1B161C; box-shadow: var(--shadow); }
+.workshop-video video { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 14px; clip-path: inset(0 round 14px); background: #1B161C; }
+/* Ombre portée par un fond arrondi derrière la vidéo : clip-path l'effacerait sur la vidéo elle-même. */
+.workshop-video { position: relative; isolation: isolate; }
+.workshop-video::before { content: ""; position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 16 / 9; border-radius: 14px; box-shadow: var(--shadow); z-index: -1; }
 .workshop-video figcaption { font-size: 13px; color: var(--muted); }
 @media print { .workshop-video { display: none; } }
 
@@ -580,7 +583,8 @@ body.participant .theme-toggle { margin-left: auto; }
 
 /* Accueil : la vidéo de présentation d'une minute à droite du titre */
 .hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
-.hero-video { margin: 0; width: 100%; max-width: 560px; justify-self: end; }
-.hero-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #22191C; border-radius: 14px; box-shadow: 0 24px 44px -28px rgb(34 25 28 / .6); }
+/* Coins arrondis : le cadre porte bordure et ombre, la vidéo est découpée par clip-path (Safari n'arrondit pas le fond ni les commandes d'une vidéo). */
+.hero-video { margin: 0; width: 100%; max-width: 560px; justify-self: end; border-radius: 14px; box-shadow: 0 24px 44px -28px rgb(34 25 28 / .6); background: #22191C; }
+.hero-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: transparent; border-radius: 14px; clip-path: inset(0 round 14px); }
 @media (max-width: 820px) { .hero { grid-template-columns: minmax(0, 1fr); } .hero-video { justify-self: stretch; } }
 .deck-more-wrap { display: flex; justify-content: center; margin: 4px 0 0; }
